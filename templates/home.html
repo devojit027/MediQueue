@@ -1,0 +1,608 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediQueue - Healthcare Platform</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    .brand {
+      color: #0284c7;
+      font-size: 25px;
+      font-weight: bold;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .main-color {
+      background: #0284c7;
+      color: white;
+      border: none;
+    }
+    .main-color:hover {
+      background: #0369a1;
+      color: white;
+    }
+    .section-title {
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .doctor-card, .specialty-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 15px;
+      padding: 22px;
+      height: 100%;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .doctor-card:hover, .specialty-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+    }
+    .doctor-card { text-align: center; }
+    .doctor-icon { font-size: 45px; margin-bottom: 10px; }
+
+    .navbar {
+      background: rgba(255, 255, 255, .96) !important;
+      border-bottom: 1px solid #e2e8f0;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 1030;
+    }
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .navbar-collapse { flex-grow: 0; }
+    .navbar-nav { align-items: center; gap: 5px; }
+    .navbar-nav .nav-link {
+      color: #334155;
+      font-weight: 600;
+      padding: 10px 12px !important;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: .2s;
+    }
+    .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active {
+      color: #0284c7;
+      background: #e0f2fe;
+    }
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: 12px;
+    }
+    .navbar-actions .btn { white-space: nowrap; }
+    .navbar-toggler {
+      border: 2px solid #0284c7;
+      border-radius: 10px;
+      padding: 7px 11px;
+      box-shadow: none !important;
+    }
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, .15) !important;
+    }
+    .navbar-toggler-icon { width: 23px; height: 23px; }
+
+    .hero-image {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      filter: brightness(65%);
+    }
+    .carousel-caption {
+      background: rgba(0, 0, 0, .55);
+      border-radius: 12px;
+      padding: 18px;
+      max-width: 650px;
+      margin: auto;
+    }
+
+    footer { background: #09121e; color: #cbd5e1; }
+    footer a { color: #cbd5e1; text-decoration: none; }
+    footer a:hover { color: #38bdf8; }
+    section[id] { scroll-margin-top: 100px; }
+
+    @media (max-width: 991.98px) {
+      .navbar .container { flex-wrap: wrap; }
+      .navbar-brand { margin-right: auto; }
+      .navbar-toggler { order: 2; }
+      .navbar-collapse {
+        order: 3;
+        flex-basis: 100%;
+        width: 100%;
+        padding-top: 15px;
+      }
+      .navbar-nav { align-items: stretch; gap: 4px; }
+      .navbar-nav .nav-link { padding: 11px 14px !important; }
+      .navbar-actions {
+        margin: 12px 0 0;
+        padding-bottom: 8px;
+        width: 100%;
+      }
+      .navbar-actions .btn { flex: 1; }
+    }
+
+    @media (max-width: 575.98px) {
+      .brand { font-size: 22px; }
+      .navbar { padding-top: 12px !important; padding-bottom: 12px !important; }
+      .navbar-actions { gap: 8px; }
+      .navbar-actions .btn { font-size: 13px; padding: 9px 8px; }
+      .hero-image { height: 260px; }
+      .carousel-caption { padding: 10px; bottom: 12px; }
+      .carousel-caption h3 { font-size: 18px; }
+      .carousel-caption p { font-size: 12px; margin-bottom: 0; }
+      .doctor-card, .specialty-card { padding: 15px; }
+      .doctor-card h5 { font-size: 17px; }
+      .section-title { font-size: 23px; }
+      main.container { padding-left: 14px; padding-right: 14px; }
+    }
+
+    @media (min-width: 576px) and (max-width: 991.98px) {
+      .hero-image { height: 330px; }
+    }
+
+    @media (min-width: 1200px) {
+      .navbar-nav { gap: 8px; }
+      .navbar-nav .nav-link { padding-left: 14px !important; padding-right: 14px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg sticky-top shadow-sm py-3">
+    <div class="container">
+      <a class="brand navbar-brand" href="#top">
+        <i class="bi bi-heart-pulse-fill"></i> MediQueue
+      </a>
+
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNavbar"
+        aria-controls="mainNavbar"
+        aria-expanded="false"
+        aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link active" href="#top">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#specialties">Medical Specialties</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#doctors">Find Doctors</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#ai">AI Doctor Finder</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'doctor-page' %}active{% endif %}" href="{% url 'doctor-page' %}">Doctor Profile</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'patient-page' %}active{% endif %}" href="{% url 'patient-page' %}">Patient Profile</a>
+          </li>
+        </ul>
+
+        <div class="navbar-actions">
+          {% if user.is_authenticated %}
+            <a class="btn btn-outline-primary" href="{% url 'logout' %}">Logout</a>
+          {% else %}
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              data-bs-toggle="modal"
+              data-bs-target="#registerModal">
+              Register Now
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              data-bs-toggle="modal"
+              data-bs-target="#loginModal">
+              Login
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+    {% if messages %}
+      <div class="mt-3">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- IMAGE SLIDER -->
+    <div id="clinicSlider" class="carousel slide mt-4" data-bs-ride="carousel">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#clinicSlider" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#clinicSlider" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#clinicSlider" data-bs-slide-to="2"></button>
+      </div>
+
+      <div class="carousel-inner rounded-4">
+        <div class="carousel-item active">
+          <img
+            class="hero-image"
+            src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80"
+            alt="Clinic">
+          <div class="carousel-caption">
+            <h3>World-Class Healthcare</h3>
+            <p>Modern facilities and caring specialists.</p>
+          </div>
+        </div>
+
+        <div class="carousel-item">
+          <img
+            class="hero-image"
+            src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1200&q=80"
+            alt="Medical team">
+          <div class="carousel-caption">
+            <h3>Expert Doctors</h3>
+            <p>Find experienced healthcare professionals.</p>
+          </div>
+        </div>
+
+        <div class="carousel-item">
+          <img
+            class="hero-image"
+            src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80"
+            alt="Patient care">
+          <div class="carousel-caption">
+            <h3>Easy Appointments</h3>
+            <p>Choose a doctor and request an appointment.</p>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="carousel-control-prev" data-bs-target="#clinicSlider" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+      <button type="button" class="carousel-control-next" data-bs-target="#clinicSlider" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+    </div>
+
+    <!-- PAGE HEADING AND SEARCH -->
+    <section class="text-center py-5">
+      <h1 class="fw-bold text-primary">Healthcare at Your Fingertips</h1>
+      <p class="text-muted">Find a doctor and request a consultation.</p>
+
+      <div class="row justify-content-center mt-4">
+        <div class="col-12 col-md-8">
+          <div class="input-group">
+            <input
+              type="text"
+              id="doctorSearch"
+              class="form-control"
+              placeholder="Search doctor or specialty"
+              oninput="searchDoctors()">
+            <button type="button" class="btn main-color" onclick="searchDoctors()">Search</button>
+          </div>
+          <p id="searchMessage" class="text-danger mt-2"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEDICAL SPECIALTIES -->
+    <section id="specialties" class="py-4">
+      <h2 class="section-title">Medical Specialties</h2>
+      <p class="text-center text-muted mb-4">Choose the type of doctor you need.</p>
+
+      <div class="row g-3">
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="specialty-card text-center">🩺<h6>General Physician</h6></div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="specialty-card text-center">❤️<h6>Cardiologist</h6></div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="specialty-card text-center">🧴<h6>Dermatologist</h6></div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="specialty-card text-center">🦴<h6>Orthopedic</h6></div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="specialty-card text-center">👶<h6>Pediatrician</h6></div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="specialty-card text-center">🌸<h6>Gynecologist</h6></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOCTOR LIST -->
+    <section id="doctors" class="py-5">
+      <h2 class="section-title">Our Doctors</h2>
+      <p class="text-center text-muted mb-4">Select a doctor to request an appointment.</p>
+
+      <div class="row g-4" id="doctorList">
+        {% for doc in doctors %}
+          <div class="col-12 col-md-6 col-lg-4 doctor-item">
+            <div class="doctor-card">
+              <div class="doctor-icon">🩺</div>
+              <h5>{{ doc.name }}</h5>
+              <span class="badge bg-primary">{{ doc.specialty }}</span>
+              <p class="mt-3 mb-1">{{ doc.qualifications }} | {{ doc.experience_years }} Years Experience</p>
+              <p class="text-warning">★ {{ doc.rating }}</p>
+              <h5 class="text-success">₹{{ doc.fee }}</h5>
+              <button
+                type="button"
+                class="btn main-color"
+                onclick="openBooking('{{ doc.id }}', '{{ doc.name|escapejs }}')">
+                Book Visit
+              </button>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-center text-muted">No doctors available right now.</p>
+        {% endfor %}
+      </div>
+
+      <p id="noDoctors" class="text-center text-danger mt-3" style="display:none;">
+        No matching doctor found.
+      </p>
+    </section>
+
+    <!-- AI DOCTOR FINDER -->
+    <section id="ai" class="py-5">
+      <div class="bg-white border rounded-4 p-4">
+        <h2 class="fw-bold">AI Doctor Finder</h2>
+        <p class="text-muted">Choose a concern to see a suggested doctor specialty.</p>
+
+        <select id="concern" class="form-select mb-3">
+          <option value="">Select your concern</option>
+          <option value="General Physician">Fever, cold or tiredness</option>
+          <option value="Cardiologist">Heart or blood pressure concern</option>
+          <option value="Dermatologist">Skin or hair concern</option>
+          <option value="Others">Other concern</option>
+        </select>
+
+        <textarea
+          id="otherConcern"
+          class="form-control mb-3"
+          rows="2"
+          placeholder="Describe your concern"
+          style="display:none;"></textarea>
+
+        <button type="button" class="btn main-color" onclick="findDoctor()">Find Doctor</button>
+        <p id="recommendation" class="mt-3 fw-bold"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-5 py-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-12 col-md-5">
+          <h3 class="text-white"><i class="bi bi-heart-pulse-fill"></i> MediQueue</h3>
+          <p>Healthcare information and doctor appointment request platform.</p>
+        </div>
+        <div class="col-6 col-md-3">
+          <h5 class="text-white">Quick Links</h5>
+          <p><a href="#specialties">Specialties</a></p>
+          <p><a href="#doctors">Doctors</a></p>
+          <p><a href="#ai">AI Doctor Finder</a></p>
+        </div>
+        <div class="col-6 col-md-4">
+          <h5 class="text-white">Contact</h5>
+          <p>MediQueue Medical Hub</p>
+          <p>+91 0123456789</p>
+          <small>© 2026 MediQueue</small>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LOGIN POPUP -->
+  <div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5>Login</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <label class="form-label">Login As</label>
+            <select id="loginRole" name="role" class="form-select mb-3" required>
+              <option value="patient">Patient</option>
+              <option value="doctor">Doctor</option>
+            </select>
+
+            <label class="form-label">Email</label>
+            <input id="loginEmail" name="email" type="email" class="form-control mb-3" autocomplete="username" required>
+
+            <label class="form-label">Password</label>
+            <input id="loginPassword" name="password" type="password" class="form-control mb-3" autocomplete="current-password" required>
+
+            <button type="submit" class="btn main-color w-100">Login and Continue</button>
+          </form>
+
+          <p class="text-center mt-3 mb-0">
+            New user?
+            <a href="#" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#registerModal">Register here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGISTRATION POPUP -->
+  <div class="modal fade" id="registerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5>Create Account</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form method="post" action="{% url 'register' %}">
+            {% csrf_token %}
+            <label class="form-label">Register As</label>
+            <select id="registerRole" name="role" class="form-select mb-3" required>
+              <option value="patient">Patient</option>
+              <option value="doctor">Doctor</option>
+            </select>
+
+            <label class="form-label">Full Name</label>
+            <input type="text" id="registerName" name="name" class="form-control mb-3" required>
+
+            <label class="form-label">Email</label>
+            <input type="email" id="registerEmail" name="email" class="form-control mb-3" required>
+
+            <label class="form-label">Phone Number</label>
+            <input type="tel" id="registerPhone" name="phone" class="form-control mb-3" required>
+
+            <label class="form-label">Password</label>
+            <input type="password" id="registerPassword" name="password" class="form-control mb-3" minlength="6" required>
+
+            <button type="submit" class="btn main-color w-100">Register and Continue</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPOINTMENT POPUP -->
+  <div class="modal fade" id="bookingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5>Book an Appointment</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'patient-page' %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="book">
+              <input type="hidden" id="selectedDoctorId" name="doctor_id">
+
+              <label class="form-label">Doctor</label>
+              <input type="text" id="selectedDoctor" class="form-control mb-3" readonly>
+
+              <label class="form-label">Date</label>
+              <input id="modalDate" type="date" name="date" class="form-control mb-3" required>
+
+              <label class="form-label">Time</label>
+              <select name="time" class="form-select mb-3" required>
+                <option value="">Select time</option>
+                <option value="10:00 AM">10:00 AM</option>
+                <option value="11:30 AM">11:30 AM</option>
+                <option value="04:00 PM">04:00 PM</option>
+              </select>
+
+              <label class="form-label">Reason for visit</label>
+              <textarea name="reason" class="form-control mb-3" rows="3" required></textarea>
+
+              <button type="submit" class="btn main-color w-100">Confirm Appointment</button>
+            </form>
+          {% else %}
+            <p class="mb-3">Please log in as a patient to book an appointment.</p>
+            <button
+              type="button"
+              class="btn main-color w-100"
+              data-bs-dismiss="modal"
+              data-bs-toggle="modal"
+              data-bs-target="#loginModal">
+              Login to Continue
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const modalDate = document.getElementById("modalDate");
+    if (modalDate) {
+      modalDate.min = new Date().toISOString().split("T")[0];
+    }
+
+    document.querySelectorAll("#mainNavbar .nav-link").forEach(function(link) {
+      link.addEventListener("click", function() {
+        const navbar = document.getElementById("mainNavbar");
+        if (window.innerWidth < 992) {
+          const collapse = bootstrap.Collapse.getInstance(navbar);
+          if (collapse) collapse.hide();
+        }
+        document.querySelectorAll("#mainNavbar .nav-link").forEach(function(item) {
+          item.classList.remove("active");
+        });
+        this.classList.add("active");
+      });
+    });
+
+    function searchDoctors() {
+      const searchText = document.getElementById("doctorSearch").value.toLowerCase().trim();
+      const doctors = document.querySelectorAll(".doctor-item");
+      let found = 0;
+
+      doctors.forEach(function(card) {
+        const matches = card.innerText.toLowerCase().includes(searchText);
+        card.style.display = matches ? "" : "none";
+        if (matches) found++;
+      });
+
+      document.getElementById("noDoctors").style.display = found === 0 ? "block" : "none";
+      document.getElementById("searchMessage").textContent = "";
+    }
+
+    document.getElementById("concern").addEventListener("change", function() {
+      const otherBox = document.getElementById("otherConcern");
+      otherBox.style.display = this.value === "Others" ? "block" : "none";
+    });
+
+    function openBooking(doctorId, doctorName) {
+      const idEl = document.getElementById("selectedDoctorId");
+      const nameEl = document.getElementById("selectedDoctor");
+      if (idEl) idEl.value = doctorId;
+      if (nameEl) nameEl.value = doctorName;
+      new bootstrap.Modal(document.getElementById("bookingModal")).show();
+    }
+
+    function findDoctor() {
+      const concern = document.getElementById("concern").value;
+      const result = document.getElementById("recommendation");
+
+      if (concern === "") {
+        result.textContent = "Please select a concern first.";
+      } else if (concern === "Others") {
+        result.textContent = "Please contact a qualified healthcare professional for guidance.";
+      } else {
+        result.textContent = "Suggested specialty: " + concern;
+      }
+    }
+  </script>
+</body>
+</html>
